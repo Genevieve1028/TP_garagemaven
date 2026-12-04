@@ -31,6 +31,6 @@ public class Garage {
 
 	@Override
 	public String toString() {
-		return "Garage(nom=" + name + ")";
+		return "Garage(name=" + name + ")";
 	}
 }
