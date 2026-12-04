@@ -1,6 +1,12 @@
 package garages;
 
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -9,6 +15,7 @@ import java.util.Set;
 public class Voiture {
 
 	private final String immatriculation;
+	private final Map<Garage, List<Stationnement>> stationnements = new LinkedHashMap<>();
 
 	public Voiture(String immatriculation) {
 		if (immatriculation == null) {
@@ -34,10 +41,11 @@ public class Voiture {
 	 * @throws IllegalStateException Si déjà dans un garage
 	 */
 	public void entreAuGarage(Garage g) throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// TODO: Implémenter cette méthode
-		// Et si la voiture est déjà dans un garage ?
-
+		Objects.requireNonNull(g, "g ne peut pas être null");
+		if (estDansUnGarage()) {
+			throw new IllegalStateException("La voiture est déjà dans un garage.");
+		}
+		stationnements.computeIfAbsent(g, garage -> new ArrayList<>()).add(new Stationnement());
 	}
 
 	/**
@@ -47,10 +55,15 @@ public class Voiture {
 	 * @throws IllegalStateException si la voiture n'est pas dans un garage
 	 */
 	public void sortDuGarage() throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// TODO: Implémenter cette méthode
-		// Trouver le dernier stationnement de la voiture
-		// Terminer ce stationnement
+		if (!estDansUnGarage()) {
+			throw new IllegalStateException("La voiture n'est dans aucun garage.");
+		}
+		stationnements.values().stream()
+				.map(stationnementsDuGarage -> stationnementsDuGarage.get(stationnementsDuGarage.size() - 1))
+				.filter(Stationnement::estEnCours)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("Aucun stationnement en cours."))
+				.terminer();
 	}
 
 	/**
@@ -59,8 +72,7 @@ public class Voiture {
 	 * @return l'ensemble des garages visités par cette voiture
 	 */
 	public Set<Garage> garagesVisites() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return new LinkedHashSet<>(stationnements.keySet());
 	}
 
 	/**
@@ -69,9 +81,9 @@ public class Voiture {
 	 * @return vrai si la voiture est dans un garage, faux sinon
 	 */
 	public boolean estDansUnGarage() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// Vrai si il y a des stationnements et le dernier stationnement est en cours
+		return stationnements.values().stream()
+				.anyMatch(stationnementsDuGarage ->
+						stationnementsDuGarage.get(stationnementsDuGarage.size() - 1).estEnCours());
 	}
 
 	/**
@@ -93,10 +105,11 @@ public class Voiture {
 	 */
 
 	public void imprimeStationnements(PrintStream out) {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// Utiliser les méthodes toString() de Garage et Stationnement
-
+		Objects.requireNonNull(out, "out ne peut pas être null");
+		stationnements.forEach((garage, stationnementsDuGarage) -> {
+			out.println(garage + ":");
+			stationnementsDuGarage.forEach(stationnement -> out.println("\t\t" + stationnement));
+		});
 	}
 
 }
