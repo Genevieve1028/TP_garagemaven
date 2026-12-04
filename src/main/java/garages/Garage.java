@@ -13,7 +13,7 @@ public class Garage {
 
 	public Garage(String name) {
 		if (name == null) {
-			throw new NullPointerException("le nom est marqué non-null mais est null");
+			throw new NullPointerException("ame is marked non-null but is null");
 		}
 		this.name = name;
 	}
@@ -24,7 +24,7 @@ public class Garage {
 
 	public void setName(String name) {
 		if (name == null) {
-			throw new NullPointerException("le nom est marqué non-null mais est null");
+			throw new NullPointerException("name is marked non-null but is null");
 		}
 		this.name = name;
 	}
